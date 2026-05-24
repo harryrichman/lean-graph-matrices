@@ -1,8 +1,11 @@
 -- import Mathlib
+import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.Combinatorics.SimpleGraph.IncMatrix
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open SimpleGraph
 
 
 def hello := "world"
@@ -140,13 +143,12 @@ def hG : SimpleGraph (Fin 5) where
   Adj v w := hge v w || hge w v
   symm := by
     dsimp [Symmetric]; decide
-  loopless := by
-    dsimp [Irreflexive]; decide
+  loopless := ⟨fun v h => by simp [hge] at h⟩
 
 -- seems to be required to `#eval` number of edges
 instance : DecidableRel hG.Adj :=
   fun a b => inferInstanceAs <| Decidable (hge a b || hge b a)
 
-#eval hG.lapMatrix ℤ
+#eval! hG.lapMatrix ℤ
 -- #eval redLapMatrix' hG 1
-#eval (redLapMatrix' hG 1).det -- 11
+#eval! (redLapMatrix' hG 1).det -- 11
